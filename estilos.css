@@ -20,6 +20,7 @@
   --accent-ink: #33285a;    /* texto sobre lavanda */
   --link: #6a54b8;
   --focus: #c9b9f3;
+  --title: #6b3fb0;          /* violeta del título principal */
   /* Pasteles de apoyo */
   --mint: #d3f0e1;  --mint-ink: #2d6a4d;
   --peach: #ffdccb; --peach-ink: #8a4528;
@@ -52,7 +53,7 @@ header {
 }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
 header .wrap { padding-top: 22px; padding-bottom: 18px; }
-h1 { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 1.75rem; letter-spacing: .2px; }
+h1 { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 1.75rem; letter-spacing: .2px; color: var(--title); }
 .subtitle { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
 .privacy {
   display: inline-block; margin-top: 10px; padding: 5px 12px; border-radius: 999px;
@@ -213,7 +214,7 @@ dialog::backdrop { background: rgba(58, 51, 72, .55); }
 #editor.empty::before { content: attr(data-placeholder); color: #9a92ab; pointer-events: none; position: absolute; top: 22px; left: 22px; right: 22px; }
 #editor p, #editor div { margin: 0 0 6pt; }
 /* Los títulos del editor usan la letra del documento, no la de la página */
-#editor h1, #editor h2 { display: block; font-family: inherit; letter-spacing: normal; }
+#editor h1, #editor h2 { display: block; font-family: inherit; letter-spacing: normal; color: inherit; }
 #editor h1 { font-size: 20pt; font-weight: bold; margin: 12pt 0 6pt; line-height: 1.2; }
 #editor h2 { font-size: 15pt; font-weight: bold; margin: 10pt 0 4pt; line-height: 1.2; }
 #editor ul, #editor ol { margin: 0 0 6pt; padding-left: 24pt; }
