@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor a PDF</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Conversor a PDF</h1>
+    <p class="subtitle">Convertí imágenes, archivos de texto (.txt) y documentos de Word (.docx) en PDF, y unilos con otros PDF.</p>
+    <span class="privacy">🔒 Todo se procesa en tu navegador: tus archivos no se suben a internet</span>
+  </div>
+</header>
+
+<div class="wrap tabs" role="tablist" aria-label="Herramientas">
+  <button type="button" class="tab" role="tab" id="tabFiles" aria-selected="true" aria-controls="viewFiles">Convertir archivos</button>
+  <button type="button" class="tab" role="tab" id="tabEditor" aria-selected="false" aria-controls="viewEditor">Editor de texto</button>
+</div>
+
+<main class="wrap" id="viewFiles">
+  <div class="col-left">
+    <!-- PASO 1 -->
+    <section class="card" aria-labelledby="t1">
+      <h2 id="t1"><span class="step">1</span> Archivos</h2>
+      <div class="drop" id="drop">
+        <p>Arrastrá tus archivos acá, o</p>
+        <button type="button" class="btn" id="pickBtn">Elegir archivos</button>
+        <input type="file" id="fileInput" multiple class="sr-only"
+               accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.jfif,.heic,.heif,.txt,.docx,.pdf,image/*,text/plain,application/pdf">
+        <small>Imágenes (JPG, PNG, WEBP, GIF, BMP), texto (.txt), Word (.docx) y PDF</small>
+      </div>
+      <ul class="file-list" id="fileList" aria-live="polite"></ul>
+      <div class="list-footer" id="listFooter" hidden>
+        <span id="listCount"></span>
+        <button type="button" class="btn link" id="clearBtn">Quitar todos</button>
+      </div>
+    </section>
+
+    <!-- PASO 2 -->
+    <section class="card" aria-labelledby="t2">
+      <h2 id="t2"><span class="step">2</span> Opciones</h2>
+
+      <fieldset>
+        <legend>¿Qué querés obtener?</legend>
+        <div class="seg">
+          <label><input type="radio" name="mode" value="merge"> <span><strong>Un solo PDF</strong><br><span class="hint">Une todo en el orden de la lista</span></span></label>
+          <label><input type="radio" name="mode" value="separate"> <span><strong>Un PDF por archivo</strong><br><span class="hint">Un PDF separado para cada uno</span></span></label>
+        </div>
+      </fieldset>
+
+      <div class="field" id="f-fileName" style="margin-bottom:16px">
+        <label for="fileName" class="label" style="color:var(--text)">Nombre del PDF</label>
+        <input type="text" id="fileName" maxlength="120" placeholder="documento">
+      </div>
+
+      <fieldset>
+        <legend>Página</legend>
+        <div class="grid2">
+          <div class="field">
+            <label for="pageSize">Tamaño de hoja</label>
+            <select id="pageSize">
+              <option value="A4">A4 (210 × 297 mm)</option>
+              <option value="Carta">Carta (216 × 279 mm)</option>
+              <option value="Oficio">Oficio / Legal (216 × 356 mm)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="orientation">Orientación general</label>
+            <select id="orientation">
+              <option value="auto">Automática</option>
+              <option value="portrait">Vertical</option>
+              <option value="landscape">Horizontal</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint">“Automática”: las imágenes horizontales van en hoja horizontal; los textos y documentos, en vertical. Podés cambiar la orientación de cada archivo en la lista. Los PDF adjuntos conservan su tamaño, orientación y márgenes originales.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Márgenes (en milímetros)</legend>
+        <div class="grid4">
+          <div class="field" id="f-mt"><label for="mt">Superior</label><input type="number" id="mt" min="0" max="100" step="1" inputmode="decimal"></div>
+          <div class="field" id="f-mb"><label for="mb">Inferior</label><input type="number" id="mb" min="0" max="100" step="1" inputmode="decimal"></div>
+          <div class="field" id="f-ml"><label for="ml">Izquierdo</label><input type="number" id="ml" min="0" max="100" step="1" inputmode="decimal"></div>
+          <div class="field" id="f-mr"><label for="mr">Derecho</label><input type="number" id="mr" min="0" max="100" step="1" inputmode="decimal"></div>
+        </div>
+        <div class="group-err" id="marginErr" hidden></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Letra para archivos .txt</legend>
+        <div class="grid2">
+          <div class="field">
+            <label for="txtFont">Tipo de letra</label>
+            <select id="txtFont">
+              <option value="helv">Helvetica (sin serifa)</option>
+              <option value="times">Times (con serifa)</option>
+              <option value="courier">Courier (máquina de escribir)</option>
+            </select>
+          </div>
+          <div class="field" id="f-txtSize">
+            <label for="txtSize">Tamaño (puntos)</label>
+            <input type="number" id="txtSize" min="6" max="72" step="0.5" inputmode="decimal">
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="opts-footer">
+        <span>Tus opciones se guardan en este navegador.</span>
+        <button type="button" class="btn link" id="resetBtn">Restablecer valores</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- PASO 3 -->
+  <div class="col-right">
+    <section class="card" aria-labelledby="t3">
+      <h2 id="t3"><span class="step">3</span> Vista previa y descarga</h2>
+      <div class="preview-head" id="previewHead" hidden>
+        <div><div class="summary" id="summary"></div><div class="hint" style="margin:2px 0 0">Tocá una página para verla más grande.</div></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button type="button" class="btn" id="downloadBtn">Descargar PDF</button>
+        </div>
+      </div>
+      <div id="dlMsg" class="msg err" hidden style="margin-bottom:10px"></div>
+      <div id="preview"><div class="empty">Agregá archivos para ver cómo va a quedar el PDF.</div></div>
+    </section>
+  </div>
+</main>
+
+<main class="wrap" id="viewEditor" hidden>
+  <div class="col-left">
+    <section class="card" aria-labelledby="te1">
+      <h2 id="te1"><span class="step">1</span> Escribí o pegá tu texto</h2>
+      <div class="toolbar" role="toolbar" aria-label="Formato del texto">
+        <select id="edBlock" aria-label="Estilo del párrafo" title="Estilo del párrafo">
+          <option value="p">Texto normal</option>
+          <option value="h1">Título 1</option>
+          <option value="h2">Título 2</option>
+        </select>
+        <select id="edFont" aria-label="Fuente" title="Fuente">
+          <option value="" hidden>Fuente</option>
+          <option value="helv">Helvetica</option>
+          <option value="times">Times</option>
+          <option value="courier">Courier</option>
+        </select>
+        <select id="edSize" aria-label="Tamaño de letra" title="Tamaño de letra (puntos)">
+          <option value="" hidden>Tamaño</option>
+        </select>
+        <span class="tb-group">
+          <button type="button" class="tb" data-cmd="bold" title="Negrita (Ctrl+B)" aria-label="Negrita" aria-pressed="false"><b>N</b></button>
+          <button type="button" class="tb" data-cmd="italic" title="Cursiva (Ctrl+I)" aria-label="Cursiva" aria-pressed="false"><i style="font-family:Times,serif;font-size:1.1rem">K</i></button>
+          <button type="button" class="tb" data-cmd="underline" title="Subrayado (Ctrl+U)" aria-label="Subrayado" aria-pressed="false"><u>S</u></button>
+        </span>
+        <span class="tb-group">
+          <button type="button" class="tb" data-case="upper" title="Convertir lo seleccionado a MAYÚSCULAS" aria-label="Convertir a mayúsculas">AA</button>
+          <button type="button" class="tb" data-case="lower" title="Convertir lo seleccionado a minúsculas" aria-label="Convertir a minúsculas">aa</button>
+        </span>
+        <span class="tb-group">
+          <button type="button" class="tb" data-cmd="justifyLeft" title="Alinear a la izquierda" aria-label="Alinear a la izquierda" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 4h14M2 8h9M2 12h14M2 16h9"/></svg></button>
+          <button type="button" class="tb" data-cmd="justifyCenter" title="Centrar" aria-label="Centrar" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 4h14M4.5 8h9M2 12h14M4.5 16h9"/></svg></button>
+          <button type="button" class="tb" data-cmd="justifyRight" title="Alinear a la derecha" aria-label="Alinear a la derecha" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 4h14M7 8h9M2 12h14M7 16h9"/></svg></button>
+          <button type="button" class="tb" data-cmd="justifyFull" title="Justificar" aria-label="Justificar" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 4h14M2 8h14M2 12h14M2 16h14"/></svg></button>
+        </span>
+        <span class="tb-group">
+          <button type="button" class="tb" data-cmd="insertUnorderedList" title="Lista con viñetas" aria-label="Lista con viñetas" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="3" cy="4" r="1" fill="currentColor"/><circle cx="3" cy="9" r="1" fill="currentColor"/><circle cx="3" cy="14" r="1" fill="currentColor"/><path d="M7 4h9M7 9h9M7 14h9"/></svg></button>
+          <button type="button" class="tb" data-cmd="insertOrderedList" title="Lista numerada" aria-label="Lista numerada" aria-pressed="false">1.</button>
+        </span>
+        <span class="tb-group">
+          <button type="button" class="tb" id="edUndo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶</button>
+          <button type="button" class="tb" id="edRedo" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">↷</button>
+          <button type="button" class="tb" id="edClearFmt" title="Quitar el formato de lo seleccionado" aria-label="Quitar formato"><s>T</s>ₓ</button>
+        </span>
+      </div>
+      <div id="editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Texto del documento"
+           data-placeholder="Escribí acá o pegá un texto (Ctrl+V)…"></div>
+      <div class="ed-foot">
+        <span id="edStatus">El texto se guarda automáticamente en este navegador.</span>
+        <button type="button" class="btn link danger" id="edClear">Borrar todo</button>
+      </div>
+      <div id="edMsg" class="msg warn" hidden style="margin-top:8px"></div>
+    </section>
+
+    <section class="card" aria-labelledby="te2">
+      <h2 id="te2"><span class="step">2</span> Página</h2>
+      <div class="field" id="f-e-fileName" style="margin-bottom:14px">
+        <label for="e-fileName">Nombre del PDF</label>
+        <input type="text" id="e-fileName" maxlength="120" placeholder="texto">
+      </div>
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="field">
+          <label for="e-pageSize">Tamaño de hoja</label>
+          <select id="e-pageSize">
+            <option value="A4">A4 (210 × 297 mm)</option>
+            <option value="Carta">Carta (216 × 279 mm)</option>
+            <option value="Oficio">Oficio / Legal (216 × 356 mm)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="e-orientation">Orientación</label>
+          <select id="e-orientation">
+            <option value="portrait">Vertical</option>
+            <option value="landscape">Horizontal</option>
+          </select>
+        </div>
+      </div>
+      <span class="label">Márgenes (en milímetros)</span>
+      <div class="grid4">
+        <div class="field" id="f-e-mt"><label for="e-mt">Superior</label><input type="number" id="e-mt" min="0" max="100" step="1" inputmode="decimal"></div>
+        <div class="field" id="f-e-mb"><label for="e-mb">Inferior</label><input type="number" id="e-mb" min="0" max="100" step="1" inputmode="decimal"></div>
+        <div class="field" id="f-e-ml"><label for="e-ml">Izquierdo</label><input type="number" id="e-ml" min="0" max="100" step="1" inputmode="decimal"></div>
+        <div class="field" id="f-e-mr"><label for="e-mr">Derecho</label><input type="number" id="e-mr" min="0" max="100" step="1" inputmode="decimal"></div>
+      </div>
+      <div class="group-err" id="e-marginErr" hidden></div>
+    </section>
+  </div>
+
+  <div class="col-right">
+    <section class="card" aria-labelledby="te3">
+      <h2 id="te3"><span class="step">3</span> Vista previa y descarga</h2>
+      <div class="preview-head" id="e-previewHead" hidden>
+        <div><div class="summary" id="e-summary"></div><div class="hint" style="margin:2px 0 0">Tocá una página para verla más grande.</div></div>
+        <button type="button" class="btn" id="e-downloadBtn">Exportar a PDF</button>
+      </div>
+      <div id="e-dlMsg" class="msg err" hidden style="margin-bottom:10px"></div>
+      <div id="e-preview"><div class="empty">Escribí o pegá un texto para ver cómo va a quedar el PDF.</div></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="lightbox" aria-label="Página ampliada">
+  <div class="lb-bar">
+    <button type="button" class="icon-btn" id="lbPrev" aria-label="Página anterior">‹</button>
+    <span id="lbTitle" class="busy"></span>
+    <div style="display:flex; gap:6px">
+      <button type="button" class="icon-btn" id="lbNext" aria-label="Página siguiente">›</button>
+      <button type="button" class="icon-btn del" id="lbClose" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <div class="lb-body"><canvas id="lbCanvas"></canvas></div>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
